@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo agregatora repertuaru kin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #020617;
+      --border-soft: #1f2937;
+      --primary: #38bdf8;
+      --primary-dark: #0ea5e9;
+      --danger: #ef4444;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --shadow-soft: 0 20px 60px rgba(15, 23, 42, 0.7);
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #020617, #020617 40%, #020617);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+
+      top: 0;
+      z-index: 20;
+
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #38bdf8, #22c55e);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: #fff;
+    }
+
+
+    nav ul {
+
+      list-style: none;
+      display: flex;
+
+      align-items: center;
+      gap: 0.75rem;
+
+      padding: 0;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      padding: 0.35rem 0.55rem;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    nav a:hover {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+    }
+
+    nav a.nav-active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .headline {
+      margin-bottom: 1rem;
+    }
+
+    .headline h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .headline p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    /* Na stronie głównej tylko jedna kolumna (karta z wyszukiwarką) */
+    #view-home .layout-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (max-width: 800px) {
+      .layout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      nav {
+        flex-wrap: wrap;
+      }
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+    }
+
+    .card-subtitle {
+      margin-top: 0.1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.9rem;
+    }
+
+    label {
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    select {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.9rem;
+      outline: none;
+      background: #020617;
+      color: var(--text-main);
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      background: #020617;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-weight: 500;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.7);
+    }
+
+    .btn-secondary {
+      background: #111827;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #0f172a;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-inline: 0.4rem;
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.08);
+      color: #fecaca;
+      border-radius: 999px;
+      padding-inline: 0.7rem;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .btn-icon {
+      font-size: 1rem;
+    }
+
+    .screenings-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .screening-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: stretch;
+    }
+
+    .screening-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      flex: 1;
+    }
+
+    .screening-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .screening-meta,
+    .screening-extra {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .screening-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.4rem;
+      align-items: flex-end;
+      min-width: 150px;
+    }
+
+    .pill {
+      font-size: 0.8rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .pill strong {
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .form-error {
+      margin-top: 0.5rem;
+      color: var(--danger);
+      font-size: 0.85rem;
+    }
+
+    .form-success {
+      margin-top: 0.5rem;
+      color: #4ade80;
+      font-size: 0.9rem;
+    }
+
+    .inline-links {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .inline-links a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .inline-links a:hover {
+      text-decoration: underline;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    /* Mapa sali */
+    .seat-layout-wrapper {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .seat-layout-wrapper {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .screen {
+      text-align: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #4b5563;
+      margin-bottom: 0.4rem;
+    }
+
+    .screen::before {
+      content: "";
+      display: block;
+      height: 4px;
+      margin-bottom: 0.25rem;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.1),
+        rgba(148, 163, 184, 0.9),
+        rgba(15, 23, 42, 0.1)
+      );
+    }
+
+    #seatMap {
+      background: radial-gradient(circle at top, #020617, #020617);
+      padding: 0.9rem 0.7rem 0.8rem;
+      border-radius: 16px;
+      border: 1px solid #1f2937;
+      color: #e5e7eb;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.2rem;
+    }
+
+    .seat-row-label {
+      width: 22px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-right: 0.25rem;
+    }
+
+    .seat {
+      width: 26px;
+      height: 26px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      margin: 0 0.12rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    }
+
+    .seat-free {
+      background: rgba(148, 163, 184, 0.18);
+      color: #e5e7eb;
+    }
+
+    .seat-free:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.9);
+    }
+
+    .seat-selected {
+      background: #22c55e;
+      color: #022c22;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.8);
+    }
+
+    .seat-unavailable {
+      background: rgba(55, 65, 81, 0.9);
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .seat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .seat-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .seat-legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    .seat-legend-dot.free {
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .seat-legend-dot.selected {
+      background: #22c55e;
+    }
+
+    .seat-legend-dot.unavailable {
+      background: rgba(55, 65, 81, 0.85);
+    }
+
+    .summary-box {
+      background: #020617;
+      color: #e5e7eb;
+      border-radius: 16px;
+      padding: 0.9rem 0.9rem;
+      border: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .summary-seats {
+      font-weight: 600;
+    }
+
+    .summary-price {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .summary-secondary {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .field-stack .form-group input {
+      border-radius: 10px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .table th,
+    .table td {
+      border-bottom: 1px solid #1f2937;
+      padding: 0.4rem 0.35rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .table th {
+      font-weight: 600;
+      color: #9ca3af;
+      font-size: 0.82rem;
+    }
+
+    .badge-status {
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-status.ok {
+      background: rgba(22, 163, 74, 0.15);
+      color: #4ade80;
+    }
+
+    .badge-status.pending {
+      background: rgba(234, 179, 8, 0.1);
+      color: #fde68a;
+    }
+
+    .badge-status.cancelled {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .highlight-box {
+      background: #022c22;
+      border-radius: 14px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #16a34a;
+      font-size: 0.9rem;
+      color: #bbf7d0;
+    }
+
+    .highlight-box strong {
+      font-weight: 600;
+    }
+
+    .small-muted {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.25rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <span class="logo-pill">🎬</span>
+        <span>KinAggregator Demo</span>
+      </div>
+      <ul>
+        <li><a href="#" data-view="home" class="nav-link nav-active">Repertuar</a></li>
+        <li><a href="#" data-view="check" class="nav-link">Sprawdź rezerwację</a></li>
+        <li id="nav-guest-login"><a href="#" data-view="login" class="nav-link">Zaloguj</a></li>
+        <li id="nav-guest-register"><a href="#" data-view="register" class="nav-link">Zarejestruj się</a></li>
+        <li id="nav-auth-account" class="hidden"><a href="#" data-view="account" class="nav-link">Moje konto</a></li>
+        <li id="nav-auth-logout" class="hidden">
+          <a href="#" id="logoutLink" class="nav-link">Wyloguj</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. STRONA GŁÓWNA / REPERTUAR -->
+    <section id="view-home" class="view active">
+      <div class="headline">
+        <h1>Znajdź seans i zarezerwuj miejsca</h1>
+        <p>Przeglądaj repertuar kilku kin, wybierz miejsca i zrób rezerwację.</p>
+      </div>
+
+      <div class="layout-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Wyszukiwanie seansów</h2>
+            <span class="tag">
+              <span class="tag-dot"></span>
+              Dostępne bez logowania
+            </span>
+          </div>
+
+          <form id="searchForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="citySelect">Miasto</label>
+                <select id="citySelect">
+                  <option value="">Wszystkie miasta</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cinemaSelect">Kino</label>
+                <select id="cinemaSelect">
+                  <option value="">Wszystkie kina</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dateInput">Data</label>
+                <input type="date" id="dateInput" />
+              </div>
+              <div class="form-group">
+                <label for="titleFilter">Tytuł filmu</label>
+                <input type="text" id="titleFilter" placeholder="np. Incepcja" />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                  <span class="btn-icon">🔍</span>
+                  Szukaj seansów
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="screenings-list" id="screeningsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. WYBÓR MIEJSC -->
+    <section id="view-seats" class="view">
+      <div class="flex-row" style="margin-bottom:0.75rem;">
+        <div>
+          <div class="small-muted">Wybrany seans</div>
+          <h2 id="seatMovieTitle" class="section-title">—</h2>
+          <div class="section-subtitle" id="seatCinemaInfo">—</div>
+          <div class="muted" id="seatDateTime">—</div>
+        </div>
+        <button type="button" class="btn btn-ghost" data-view="home">
+          ← Wróć do repertuaru
+        </button>
+      </div>
+
+      <div class="seat-layout-wrapper">
+        <div>
+          <div class="screen">Ekran</div>
+          <div id="seatMap"></div>
+          <div class="seat-legend">
+            <div class="seat-legend-item">
+              <span class="seat-legend-dot free"></span> Wolne
+            </div>
+            <div class="seat-legend-item">
+              <span class="seat-legend-dot selected"></span> Wybrane
+            </div>
+            <div class="seat-legend-item">
+              <span class="seat-legend-dot unavailable"></span> Zajęte / niedostępne
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-line">
+            <span>Wybrane miejsca</span>
+            <span class="summary-seats" id="seatSelectionLabel">—</span>
+          </div>
+          <div class="summary-line">
+            <span>Liczba miejsc</span>
+            <span id="seatCountLabel">0</span>
+          </div>
+          <div class="summary-line">
+            <span>Łączna cena</span>
+            <span class="summary-price" id="seatPriceLabel">0 zł</span>
+          </div>
+          <div class="summary-secondary">
+            Cena za jedno miejsce: <span id="seatUnitPriceLabel">—</span>
+          </div>
+
+          <button type="button" id="goToSummaryBtn" class="btn btn-primary" style="margin-top:0.6rem;">
+            Przejdź do podsumowania
+          </button>
+          <div id="seatError" class="form-error"></div>
+          <div class="small-muted" style="margin-top:0.5rem;">
+            Jeśli jesteś zalogowany, rezerwacja pojawi się w zakładce „Moje konto”.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PODSUMOWANIE REZERWACJI -->
+    <section id="view-summary" class="view">
+      <div class="flex-row" style="margin-bottom:0.9rem;">
+        <div>
+          <h2 class="section-title">Podsumowanie rezerwacji</h2>
+          <p class="section-subtitle">
+            Sprawdź szczegóły seansu i podaj dane kontaktowe.
+          </p>
+        </div>
+        <button type="button" class="btn btn-ghost" data-view="seats">
+          ← Zmień miejsca
+        </button>
+      </div>
+
+      <div class="layout-grid">
+        <div class="card">
+          <h3 style="margin-top:0;">Szczegóły seansu</h3>
+          <p><strong>Film:</strong> <span id="summaryMovieTitle">—</span></p>
+          <p><strong>Kino:</strong> <span id="summaryCinemaName">—</span></p>
+          <p><strong>Adres:</strong> <span id="summaryCinemaAddress">—</span></p>
+          <p><strong>Data i godzina:</strong> <span id="summaryDateTime">—</span></p>
+          <p><strong>Miejsca:</strong> <span id="summarySeats">—</span></p>
+          <p><strong>Łączna cena:</strong> <span id="summaryTotalPrice">—</span></p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Dane kontaktowe</h3>
+          <form id="reservationForm" class="field-stack">
+            <div class="form-group">
+              <label for="reservationName">Imię i nazwisko</label>
+              <input type="text" id="reservationName" placeholder="np. Jan Kowalski" />
+            </div>
+            <div class="form-group">
+              <label for="reservationEmail">Adres e-mail</label>
+              <input type="email" id="reservationEmail" placeholder="np. jan@example.com" />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              Zarezerwuj (symulacja)
+            </button>
+            <div id="reservationError" class="form-error"></div>
+            <div id="reservationSuccess" class="form-success"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SPRAWDŹ REZERWACJĘ -->
+    <section id="view-check" class="view">
+      <h2 class="section-title">Sprawdź rezerwację</h2>
+      <p class="section-subtitle">
+        Podaj numer i hasło rezerwacji, aby zobaczyć status.
+      </p>
+
+      <div class="layout-grid">
+        <div class="card">
+          <form id="checkReservationForm" class="field-stack">
+            <div class="form-group">
+              <label for="checkReservationId">Numer rezerwacji</label>
+              <input type="text" id="checkReservationId" placeholder="np. R123456" />
+            </div>
+            <div class="form-group">
+              <label for="checkReservationPassword">Hasło rezerwacji</label>
+              <input type="text" id="checkReservationPassword" placeholder="np. AB12CD" />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              Sprawdź rezerwację
+            </button>
+            <div id="checkReservationError" class="form-error"></div>
+          </form>
+        </div>
+
+        <div class="card" id="checkReservationResultWrapper" style="display:none;">
+          <h3 style="margin-top:0;">Szczegóły rezerwacji</h3>
+          <div id="checkReservationResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REJESTRACJA -->
+    <section id="view-register" class="view">
+      <h2 class="section-title">Załóż konto</h2>
+      <p class="section-subtitle">
+        Konto pozwoli Ci zobaczyć listę swoich rezerwacji.
+      </p>
+
+      <div class="card">
+        <form id="registerForm" class="field-stack">
+          <div class="form-group">
+            <label for="registerEmail">Adres e-mail</label>
+            <input type="email" id="registerEmail" placeholder="np. ty@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="registerPassword">Hasło</label>
+            <input type="password" id="registerPassword" />
+          </div>
+          <div class="form-group">
+            <label for="registerPasswordRepeat">Powtórz hasło</label>
+            <input type="password" id="registerPasswordRepeat" />
+          </div>
+          <div class="form-group">
+            <label for="registerName">Imię lub nick (opcjonalnie)</label>
+            <input type="text" id="registerName" placeholder="np. Kasia" />
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Utwórz konto
+          </button>
+          <div id="registerError" class="form-error"></div>
+          <div id="registerSuccess" class="form-success"></div>
+        </form>
+
+        <div class="inline-links">
+          Masz już konto?
+          <a href="#" data-view="login" class="nav-link-inline">Przejdź do logowania</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LOGOWANIE -->
+    <section id="view-login" class="view">
+      <h2 class="section-title">Logowanie</h2>
+      <p class="section-subtitle">
+        Po zalogowaniu zobaczysz zakładkę „Moje konto”.
+      </p>
+
+      <div class="card">
+        <form id="loginForm" class="field-stack">
+          <div class="form-group">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Hasło</label>
+            <input type="password" id="loginPassword" />
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Zaloguj się
+          </button>
+          <div id="loginError" class="form-error"></div>
+        </form>
+
+        <div class="inline-links">
+          Konto testowe: <code>test@kino.pl</code> / <code>test123</code><br/>
+          Nie masz konta?
+          <a href="#" data-view="register" class="nav-link-inline">Załóż konto</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. MOJE KONTO / REZERWACJE -->
+    <section id="view-account" class="view">
+      <div class="flex-row" style="margin-bottom:0.8rem;">
+        <div>
+          <h2 class="section-title">Moje konto</h2>
+          <p class="section-subtitle">
+            Dane konta i rezerwacje powiązane z tym użytkownikiem.
+          </p>
+        </div>
+        <button type="button" id="accountLogoutBtn" class="btn btn-secondary">
+          Wyloguj
+        </button>
+      </div>
+
+      <div class="layout-grid">
+        <div class="card">
+          <h3 style="margin-top:0;">Dane konta</h3>
+          <p><strong>E-mail:</strong> <span id="accountEmail">—</span></p>
+          <p><strong>Imię / nick:</strong> <span id="accountName">—</span></p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Moje rezerwacje</h3>
+          <div id="accountReservations"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>KinAggregator</span>
+
+  </footer>
+
+  <script>
+    // MOCKI DANYCH
+    const mockCities = [
+      { id: "krk", name: "Kraków" },
+      { id: "waw", name: "Warszawa" },
+      { id: "wro", name: "Wrocław" }
+    ];
+
+    const mockCinemas = [
+      {
+        id: "krk-1",
+        cityId: "krk",
+        name: "Kino Pod Baranami",
+        address: "Rynek Główny 27, Kraków"
+      },
+      {
+        id: "krk-2",
+        cityId: "krk",
+        name: "Cinema Galaxy Kraków",
+        address: "ul. Kijowska 12, Kraków"
+      },
+      {
+        id: "waw-1",
+        cityId: "waw",
+        name: "Kino Muranów",
+        address: "ul. Gen. Andersa 5, Warszawa"
+      },
+      {
+        id: "waw-2",
+        cityId: "waw",
+        name: "Cinema Plaza Warszawa",
+        address: "al. Jana Pawła II 45, Warszawa"
+      },
+      {
+        id: "wro-1",
+        cityId: "wro",
+        name: "Kino Odra",
+        address: "ul. Nadodrzańska 4, Wrocław"
+      }
+    ];
+
+    const mockFilms = [
+      {
+        id: "film-1",
+        title: "Miasto Świateł",
+        durationMin: 118,
+        ageRestriction: "12+"
+      },
+      {
+        id: "film-2",
+        title: "Kosmiczna Wyprawa",
+        durationMin: 130,
+        ageRestriction: "10+"
+      },
+      {
+        id: "film-3",
+        title: "Detektyw z Przypadku",
+        durationMin: 101,
+        ageRestriction: "7+"
+      }
+    ];
+
+    const TICKET_PRICE = 28;
+
+    const today = new Date();
+    const isoDate = (offsetDays) => {
+      const d = new Date();
+      d.setDate(today.getDate() + offsetDays);
+      d.setHours(0, 0, 0, 0);
+      return d.toISOString().slice(0, 10);
+    };
+
+    const mockScreenings = [
+      {
+        id: "s1",
+        filmId: "film-1",
+        cinemaId: "krk-1",
+        startTime: isoDate(0) + "T18:30:00",
+        room: "Sala 1",
+        language: "PL",
+        format: "2D",
+        price: TICKET_PRICE
+      },
+      {
+        id: "s2",
+        filmId: "film-1",
+        cinemaId: "waw-1",
+        startTime: isoDate(1) + "T20:00:00",
+        room: "Sala 2",
+        language: "PL napisy",
+        format: "2D",
+        price: TICKET_PRICE
+      },
+      {
+        id: "s3",
+        filmId: "film-2",
+        cinemaId: "waw-2",
+        startTime: isoDate(0) + "T19:15:00",
+        room: "IMAX",
+        language: "EN napisy",
+        format: "3D",
+        price: TICKET_PRICE + 8
+      },
+      {
+        id: "s4",
+        filmId: "film-3",
+        cinemaId: "krk-2",
+        startTime: isoDate(2) + "T17:00:00",
+        room: "Sala 3",
+        language: "PL",
+        format: "2D",
+        price: TICKET_PRICE - 3
+      },
+      {
+        id: "s5",
+        filmId: "film-2",
+        cinemaId: "wro-1",
+        startTime: isoDate(1) + "T21:00:00",
+        room: "Sala Nova",
+        language: "PL dubbing",
+        format: "3D",
+        price: TICKET_PRICE + 5
+      }
+    ];
+
+    let mockUsers = [
+      {
+        id: "u1",
+        email: "test@kino.pl",
+        password: "test123",
+        name: "Testowy Użytkownik"
+      }
+    ];
+
+    let mockReservations = [
+      {
+        id: "R123456",
+        password: "AB12CD",
+        screeningId: "s1",
+        seats: ["B5", "B6"],
+        status: "Potwierdzona",
+        userId: "u1",
+        name: "Testowy Użytkownik",
+        email: "test@kino.pl"
+      }
+    ];
+
+    let currentUser = null;
+    let currentScreening = null;
+    let selectedSeats = new Set();
+
+    const SEAT_ROWS = ["A", "B", "C", "D", "E", "F", "G"];
+    const SEAT_COLS = 12;
+
+    // POMOCNICZE
+
+    function findCityById(id) {
+      return mockCities.find((c) => c.id === id) || null;
+    }
+    function findCinemaById(id) {
+      return mockCinemas.find((c) => c.id === id) || null;
+    }
+    function findFilmById(id) {
+      return mockFilms.find((f) => f.id === id) || null;
+    }
+    function formatDate(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString("pl-PL", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+    function formatTime(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleTimeString("pl-PL", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+    function mapStatusToBadgeClass(status) {
+      if (status === "Potwierdzona") return "ok";
+      if (status === "W trakcie") return "pending";
+      return "cancelled";
+    }
+
+    // NAWIGACJA
+
+    function showView(name) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const view = document.getElementById("view-" + name);
+      if (view) {
+        view.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("nav .nav-link").forEach((link) => {
+        const viewName = link.dataset.view;
+        if (viewName === name) {
+          link.classList.add("nav-active");
+        } else {
+          link.classList.remove("nav-active");
+        }
+      });
+
+      if (name === "account") {
+        renderAccountView();
+      }
+    }
+
+    function updateNav() {
+      const guestLogin = document.getElementById("nav-guest-login");
+      const guestRegister = document.getElementById("nav-guest-register");
+      const authAccount = document.getElementById("nav-auth-account");
+      const authLogout = document.getElementById("nav-auth-logout");
+
+      if (currentUser) {
+        guestLogin.classList.add("hidden");
+        guestRegister.classList.add("hidden");
+        authAccount.classList.remove("hidden");
+        authLogout.classList.remove("hidden");
+      } else {
+        guestLogin.classList.remove("hidden");
+        guestRegister.classList.remove("hidden");
+        authAccount.classList.add("hidden");
+        authLogout.classList.add("hidden");
+      }
+    }
+
+    // WYSZUKIWANIE SEANSÓW
+
+    function populateCitySelect() {
+      const citySelect = document.getElementById("citySelect");
+      mockCities.forEach((city) => {
+        const opt = document.createElement("option");
+        opt.value = city.id;
+        opt.textContent = city.name;
+        citySelect.appendChild(opt);
+      });
+    }
+
+    function populateCinemaSelect(cityId) {
+      const cinemaSelect = document.getElementById("cinemaSelect");
+      cinemaSelect.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "Wszystkie kina";
+      cinemaSelect.appendChild(allOpt);
+
+      const filtered = cityId
+        ? mockCinemas.filter((c) => c.cityId === cityId)
+        : mockCinemas;
+
+      filtered.forEach((cinema) => {
+        const opt = document.createElement("option");
+        opt.value = cinema.id;
+        opt.textContent = cinema.name;
+        cinemaSelect.appendChild(opt);
+      });
+    }
+
+    function filterAndRenderScreenings() {
+      const cityId = document.getElementById("citySelect").value;
+      const cinemaId = document.getElementById("cinemaSelect").value;
+      const dateValue = document.getElementById("dateInput").value;
+      const titleQuery = document.getElementById("titleFilter").value.trim().toLowerCase();
+
+      let filtered = mockScreenings.slice();
+
+      if (cityId) {
+        const cinemaIdsInCity = mockCinemas
+          .filter((c) => c.cityId === cityId)
+          .map((c) => c.id);
+        filtered = filtered.filter((s) => cinemaIdsInCity.includes(s.cinemaId));
+      }
+
+      if (cinemaId) {
+        filtered = filtered.filter((s) => s.cinemaId === cinemaId);
+      }
+
+      if (dateValue) {
+        filtered = filtered.filter((s) => s.startTime.slice(0, 10) === dateValue);
+      }
+
+      if (titleQuery) {
+        filtered = filtered.filter((s) => {
+          const film = findFilmById(s.filmId);
+          return film && film.title.toLowerCase().includes(titleQuery);
+        });
+      }
+
+      renderScreeningCards(filtered);
+    }
+
+    function renderScreeningCards(screenings) {
+      const list = document.getElementById("screeningsList");
+      list.innerHTML = "";
+
+      if (!screenings.length) {
+        list.innerHTML = '<p class="muted">Brak seansów dla wybranych filtrów.</p>';
+        return;
+      }
+
+      screenings.forEach((s) => {
+        const film = findFilmById(s.filmId);
+        const cinema = findCinemaById(s.cinemaId);
+        const city = cinema ? findCityById(cinema.cityId) : null;
+
+        const card = document.createElement("article");
+        card.className = "card screening-card";
+
+        const main = document.createElement("div");
+        main.className = "screening-main";
+
+        const title = document.createElement("div");
+        title.className = "screening-title";
+        title.textContent = film ? film.title : "Nieznany film";
+
+        const meta = document.createElement("div");
+        meta.className = "screening-meta";
+        meta.textContent = cinema
+          ? `${cinema.name} ${city ? "· " + city.name : ""}`
+          : "—";
+
+        const extra = document.createElement("div");
+        extra.className = "screening-extra";
+        extra.textContent = `${formatDate(s.startTime)} · ${formatTime(
+          s.startTime
+        )} · ${s.room || "Sala"} · ${s.format}`;
+
+        main.appendChild(title);
+        main.appendChild(meta);
+        main.appendChild(extra);
+
+        const actions = document.createElement("div");
+        actions.className = "screening-actions";
+
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        pill.innerHTML = `<strong>${film ? film.durationMin : "?"} min</strong> · ${
+          film && film.ageRestriction ? film.ageRestriction : "bez ograniczeń"
+        }`;
+
+        const priceLabel = document.createElement("div");
+        priceLabel.className = "muted";
+        priceLabel.textContent = `Cena od ${s.price} zł`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-primary btn-select-seats";
+        btn.dataset.screeningId = s.id;
+        btn.textContent = "Wybierz miejsca";
+
+        btn.addEventListener("click", () => handleSelectSeats(s.id));
+
+        actions.appendChild(pill);
+        actions.appendChild(priceLabel);
+        actions.appendChild(btn);
+
+        card.appendChild(main);
+        card.appendChild(actions);
+
+        list.appendChild(card);
+      });
+    }
+
+    // WYBÓR MIEJSC
+
+    function handleSelectSeats(screeningId) {
+      const screening = mockScreenings.find((s) => s.id === screeningId);
+      if (!screening) return;
+      currentScreening = screening;
+      selectedSeats = new Set();
+      updateSeatHeader();
+      renderSeatMap();
+      showView("seats");
+    }
+
+    function updateSeatHeader() {
+      const film = findFilmById(currentScreening.filmId);
+      const cinema = findCinemaById(currentScreening.cinemaId);
+
+      document.getElementById("seatMovieTitle").textContent = film
+        ? film.title
+        : "—";
+
+      const city = cinema ? findCityById(cinema.cityId) : null;
+      document.getElementById("seatCinemaInfo").textContent = cinema
+        ? `${cinema.name}${city ? " · " + city.name : ""}${currentScreening.room ? " · " + currentScreening.room : ""}`
+        : "—";
+
+      document.getElementById("seatDateTime").textContent =
+        formatDate(currentScreening.startTime) +
+        " · " +
+        formatTime(currentScreening.startTime);
+
+      const unitPrice = currentScreening.price || TICKET_PRICE;
+      document.getElementById("seatUnitPriceLabel").textContent = unitPrice + " zł";
+      document.getElementById("seatError").textContent = "";
+    }
+
+    function getReservedSeatSet(screeningId) {
+      const reserved = new Set();
+
+      ["B5", "B6", "B7", "C3", "C4"].forEach((id) => reserved.add(id));
+
+      mockReservations.forEach((r) => {
+        if (r.screeningId === screeningId && r.status !== "Anulowana") {
+          (r.seats || []).forEach((seatId) => reserved.add(seatId));
+        }
+      });
+
+      return reserved;
+    }
+
+    function renderSeatMap() {
+      const container = document.getElementById("seatMap");
+      container.innerHTML = "";
+      if (!currentScreening) return;
+
+      const reservedSeats = getReservedSeatSet(currentScreening.id);
+
+      SEAT_ROWS.forEach((rowLetter) => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "seat-row";
+
+        const label = document.createElement("span");
+        label.className = "seat-row-label";
+        label.textContent = rowLetter;
+        rowDiv.appendChild(label);
+
+        for (let col = 1; col <= SEAT_COLS; col++) {
+          const seatId = rowLetter + col;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seat";
+          btn.dataset.seatId = seatId;
+          btn.textContent = col;
+
+          if (reservedSeats.has(seatId)) {
+            btn.classList.add("seat-unavailable");
+            btn.disabled = true;
+          } else if (selectedSeats.has(seatId)) {
+            btn.classList.add("seat-selected");
+          } else {
+            btn.classList.add("seat-free");
+          }
+
+          btn.addEventListener("click", onSeatClick);
+          rowDiv.appendChild(btn);
+        }
+
+        container.appendChild(rowDiv);
+      });
+
+      updateSeatSummary();
+    }
+
+    function onSeatClick(event) {
+      const seatId = event.currentTarget.dataset.seatId;
+      if (!seatId) return;
+      if (event.currentTarget.classList.contains("seat-unavailable")) return;
+
+      if (selectedSeats.has(seatId)) {
+        selectedSeats.delete(seatId);
+        event.currentTarget.classList.remove("seat-selected");
+        event.currentTarget.classList.add("seat-free");
+      } else {
+        selectedSeats.add(seatId);
+        event.currentTarget.classList.remove("seat-free");
+        event.currentTarget.classList.add("seat-selected");
+      }
+
+      updateSeatSummary();
+    }
+
+    function updateSeatSummary() {
+      const seatsArray = Array.from(selectedSeats).sort();
+      const count = seatsArray.length;
+      const unitPrice = currentScreening ? currentScreening.price || TICKET_PRICE : TICKET_PRICE;
+      const total = count * unitPrice;
+
+      document.getElementById("seatSelectionLabel").textContent = count
+        ? seatsArray.join(", ")
+        : "brak";
+      document.getElementById("seatCountLabel").textContent = count;
+      document.getElementById("seatPriceLabel").textContent = total + " zł";
+    }
+
+    // PODSUMOWANIE I REZERWACJA
+
+    function renderSummaryView() {
+      if (!currentScreening) return;
+      const film = findFilmById(currentScreening.filmId);
+      const cinema = findCinemaById(currentScreening.cinemaId);
+
+      document.getElementById("summaryMovieTitle").textContent = film
+        ? film.title
+        : "—";
+      document.getElementById("summaryCinemaName").textContent = cinema
+        ? cinema.name
+        : "—";
+      document.getElementById("summaryCinemaAddress").textContent = cinema
+        ? cinema.address || "—"
+        : "—";
+      document.getElementById("summaryDateTime").textContent =
+        formatDate(currentScreening.startTime) +
+        " · " +
+        formatTime(currentScreening.startTime);
+
+      const seatsArray = Array.from(selectedSeats).sort();
+      document.getElementById("summarySeats").textContent = seatsArray.join(", ");
+
+      const unitPrice = currentScreening.price || TICKET_PRICE;
+      const total = seatsArray.length * unitPrice;
+      document.getElementById("summaryTotalPrice").textContent = total + " zł";
+
+      const nameInput = document.getElementById("reservationName");
+      const emailInput = document.getElementById("reservationEmail");
+      if (currentUser) {
+        if (!nameInput.value && currentUser.name) {
+          nameInput.value = currentUser.name;
+        }
+        if (!emailInput.value && currentUser.email) {
+          emailInput.value = currentUser.email;
+        }
+      }
+
+      document.getElementById("reservationError").textContent = "";
+      document.getElementById("reservationSuccess").textContent = "";
+    }
+
+    function generateReservationId() {
+      const random = Math.floor(100000 + Math.random() * 900000);
+      return "R" + random;
+    }
+
+    function generateReservationPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let pwd = "";
+      for (let i = 0; i < 6; i++) {
+        pwd += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return pwd;
+    }
+
+    function handleReservationSubmit(event) {
+      event.preventDefault();
+      if (!currentScreening) return;
+
+      const nameInput = document.getElementById("reservationName");
+      const emailInput = document.getElementById("reservationEmail");
+      const errorDiv = document.getElementById("reservationError");
+      const successDiv = document.getElementById("reservationSuccess");
+
+      errorDiv.textContent = "";
+      successDiv.textContent = "";
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+
+      if (!name || !email) {
+        errorDiv.textContent = "Podaj imię i nazwisko oraz adres e-mail.";
+        return;
+      }
+      if (!email.includes("@")) {
+        errorDiv.textContent = "Adres e-mail wygląda na niepoprawny.";
+        return;
+      }
+
+      const seatsArray = Array.from(selectedSeats).sort();
+      if (!seatsArray.length) {
+        errorDiv.textContent = "Nie wybrano żadnych miejsc.";
+        return;
+      }
+
+      const id = generateReservationId();
+      const password = generateReservationPassword();
+
+      const reservation = {
+        id,
+        password,
+        screeningId: currentScreening.id,
+        seats: seatsArray,
+        status: "Potwierdzona",
+        userId: currentUser ? currentUser.id : null,
+        name,
+        email
+      };
+
+      mockReservations.push(reservation);
+
+      successDiv.innerHTML =
+        `Rezerwacja zapisana.<br />` +
+        `Numer rezerwacji: <strong>${id}</strong><br />` +
+        `Hasło rezerwacji: <strong>${password}</strong>`;
+
+      renderSeatMap();
+    }
+
+    // SPRAWDŹ REZERWACJĘ
+
+    function handleCheckReservation(event) {
+      event.preventDefault();
+
+      const idValue = document.getElementById("checkReservationId").value.trim();
+      const pwdValue = document
+        .getElementById("checkReservationPassword")
+        .value.trim();
+      const errorDiv = document.getElementById("checkReservationError");
+      const resultWrapper = document.getElementById(
+        "checkReservationResultWrapper"
+      );
+      const resultDiv = document.getElementById("checkReservationResult");
+
+      errorDiv.textContent = "";
+      resultWrapper.style.display = "none";
+      resultDiv.innerHTML = "";
+
+      if (!idValue || !pwdValue) {
+        errorDiv.textContent = "Podaj numer i hasło rezerwacji.";
+        return;
+      }
+
+      const reservation = mockReservations.find(
+        (r) => r.id === idValue && r.password === pwdValue
+      );
+
+      if (!reservation) {
+        errorDiv.textContent = "Nie znaleziono rezerwacji.";
+        return;
+      }
+
+      const screening = mockScreenings.find(
+        (s) => s.id === reservation.screeningId
+      );
+      const film = screening
+        ? findFilmById(screening.filmId)
+        : null;
+      const cinema = screening
+        ? findCinemaById(screening.cinemaId)
+        : null;
+
+      const statusClass = mapStatusToBadgeClass(reservation.status);
+
+      let html = "";
+      html += `<p><strong>Numer rezerwacji:</strong> ${reservation.id}</p>`;
+      html += `<p><strong>Status:</strong> <span class="badge-status ${statusClass}">${reservation.status}</span></p>`;
+      html += `<p><strong>Film:</strong> ${film ? film.title : "—"}</p>`;
+      html += `<p><strong>Kino:</strong> ${cinema ? cinema.name : "—"}</p>`;
+      html += `<p><strong>Data i godzina:</strong> ${
+        screening
+          ? formatDate(screening.startTime) +
+            " · " +
+            formatTime(screening.startTime)
+          : "—"
+      }</p>`;
+      html += `<p><strong>Miejsca:</strong> ${(reservation.seats || []).join(", ")}</p>`;
+
+      resultDiv.innerHTML = html;
+      resultWrapper.style.display = "block";
+    }
+
+    // REJESTRACJA / LOGOWANIE
+
+    function handleRegister(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("registerEmail").value.trim();
+      const password = document.getElementById("registerPassword").value;
+      const passwordRepeat = document.getElementById("registerPasswordRepeat")
+        .value;
+      const name = document.getElementById("registerName").value.trim();
+      const errorDiv = document.getElementById("registerError");
+      const successDiv = document.getElementById("registerSuccess");
+
+      errorDiv.textContent = "";
+      successDiv.textContent = "";
+
+      if (!email || !password || !passwordRepeat) {
+        errorDiv.textContent = "Uzupełnij wszystkie wymagane pola.";
+        return;
+      }
+      if (!email.includes("@")) {
+        errorDiv.textContent = "Adres e-mail wygląda na niepoprawny.";
+        return;
+      }
+      if (password.length < 6) {
+        errorDiv.textContent = "Hasło powinno mieć co najmniej 6 znaków.";
+        return;
+      }
+      if (password !== passwordRepeat) {
+        errorDiv.textContent = "Hasła nie są takie same.";
+        return;
+      }
+
+      const alreadyExists = mockUsers.some((u) => u.email === email);
+      if (alreadyExists) {
+        errorDiv.textContent = "Konto z takim adresem e-mail już istnieje.";
+        return;
+      }
+
+      const newUser = {
+        id: "u" + (mockUsers.length + 1),
+        email,
+        password,
+        name: name || ""
+      };
+      mockUsers.push(newUser);
+      currentUser = newUser;
+      updateNav();
+
+      successDiv.textContent = "Konto utworzone. Zostałeś zalogowany(a).";
+
+      showView("account");
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errorDiv = document.getElementById("loginError");
+
+      errorDiv.textContent = "";
+
+      if (!email || !password) {
+        errorDiv.textContent = "Podaj e-mail i hasło.";
+        return;
+      }
+
+      const user = mockUsers.find(
+        (u) => u.email === email && u.password === password
+      );
+      if (!user) {
+        errorDiv.textContent = "Nieprawidłowy e-mail lub hasło.";
+        return;
+      }
+
+      currentUser = user;
+      updateNav();
+      showView("account");
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      updateNav();
+      showView("home");
+    }
+
+    // MOJE KONTO
+
+    function renderAccountView() {
+      const emailSpan = document.getElementById("accountEmail");
+      const nameSpan = document.getElementById("accountName");
+      const reservationsContainer = document.getElementById("accountReservations");
+
+      if (!currentUser) {
+        emailSpan.textContent = "—";
+        nameSpan.textContent = "—";
+        reservationsContainer.innerHTML =
+          '<p class="muted">Aby zobaczyć swoje rezerwacje, zaloguj się.</p>';
+        return;
+      }
+
+      emailSpan.textContent = currentUser.email;
+      nameSpan.textContent = currentUser.name || "—";
+
+      const userReservations = mockReservations.filter(
+        (r) => r.userId === currentUser.id
+      );
+
+      if (!userReservations.length) {
+        reservationsContainer.innerHTML =
+          '<p class="muted">Brak rezerwacji powiązanych z tym kontem.</p>';
+        return;
+      }
+
+      let tableHtml = '<table class="table">';
+      tableHtml +=
+        "<thead><tr>" +
+        "<th>Nr rezerwacji</th>" +
+        "<th>Status</th>" +
+        "<th>Film</th>" +
+        "<th>Kino</th>" +
+        "<th>Data</th>" +
+        "<th>Miejsca</th>" +
+        "<th></th>" +
+        "</tr></thead><tbody>";
+
+      userReservations.forEach((r) => {
+        const screening = mockScreenings.find(
+          (s) => s.id === r.screeningId
+        );
+        const film = screening ? findFilmById(screening.filmId) : null;
+        const cinema = screening ? findCinemaById(screening.cinemaId) : null;
+        const statusClass = mapStatusToBadgeClass(r.status);
+
+        tableHtml += "<tr>";
+        tableHtml += `<td>${r.id}</td>`;
+        tableHtml += `<td><span class="badge-status ${statusClass}">${r.status}</span></td>`;
+        tableHtml += `<td>${film ? film.title : "—"}</td>`;
+        tableHtml += `<td>${cinema ? cinema.name : "—"}</td>`;
+        tableHtml += `<td>${
+          screening
+            ? formatDate(screening.startTime) +
+              "<br/><span class='small-muted'>" +
+              formatTime(screening.startTime) +
+              "</span>"
+            : "—"
+        }</td>`;
+        tableHtml += `<td>${(r.seats || []).join(", ")}</td>`;
+        tableHtml += `<td>${
+          r.status === "Anulowana"
+            ? ""
+            : `<button type="button" class="btn btn-danger btn-cancel-reservation" data-reservation-id="${r.id}">Anuluj</button>`
+        }</td>`;
+        tableHtml += "</tr>";
+      });
+
+      tableHtml += "</tbody></table>";
+      reservationsContainer.innerHTML = tableHtml;
+
+      reservationsContainer
+        .querySelectorAll(".btn-cancel-reservation")
+        .forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const resId = btn.dataset.reservationId;
+            const r = mockReservations.find((res) => res.id === resId);
+            if (r) {
+              r.status = "Anulowana";
+              renderAccountView();
+              if (currentScreening && currentScreening.id === r.screeningId) {
+                renderSeatMap();
+              }
+            }
+          });
+        });
+    }
+
+    // INICJALIZACJA
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("nav .nav-link").forEach((link) => {
+        const viewName = link.dataset.view;
+        if (!viewName) return;
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          showView(viewName);
+        });
+      });
+
+      document.querySelectorAll("[data-view]").forEach((el) => {
+        const viewName = el.dataset.view;
+        el.addEventListener("click", (e) => {
+          if (el.tagName === "A" || el.tagName === "BUTTON") {
+            e.preventDefault();
+          }
+          showView(viewName);
+        });
+      });
+
+      document.getElementById("logoutLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        handleLogout();
+      });
+      document
+        .getElementById("accountLogoutBtn")
+        .addEventListener("click", handleLogout);
+
+      populateCitySelect();
+      populateCinemaSelect("");
+      document
+        .getElementById("citySelect")
+        .addEventListener("change", (e) => {
+          populateCinemaSelect(e.target.value);
+          filterAndRenderScreenings();
+        });
+      document
+        .getElementById("cinemaSelect")
+        .addEventListener("change", filterAndRenderScreenings);
+      document
+        .getElementById("dateInput")
+        .addEventListener("change", filterAndRenderScreenings);
+      document
+        .getElementById("titleFilter")
+        .addEventListener("input", filterAndRenderScreenings);
+
+      document
+        .getElementById("searchForm")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          filterAndRenderScreenings();
+        });
+
+      document
+        .getElementById("goToSummaryBtn")
+        .addEventListener("click", () => {
+          const errorDiv = document.getElementById("seatError");
+          errorDiv.textContent = "";
+          if (!currentScreening) {
+            errorDiv.textContent = "Brak wybranego seansu.";
+            return;
+          }
+          if (!selectedSeats.size) {
+            errorDiv.textContent = "Wybierz przynajmniej jedno miejsce.";
+            return;
+          }
+          renderSummaryView();
+          showView("summary");
+        });
+
+      document
+        .getElementById("reservationForm")
+        .addEventListener("submit", handleReservationSubmit);
+      document
+        .getElementById("checkReservationForm")
+        .addEventListener("submit", handleCheckReservation);
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", handleRegister);
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", handleLogin);
+
+      updateNav();
+      filterAndRenderScreenings();
+    });
+  </script>
+</body>
+</html>
